@@ -1,0 +1,28 @@
+# DeployPulse stack. Start everything with:  docker compose up -d --build
+#
+# All services join one Docker network and reach each other by service name
+# (DeployPulse checks the demo site at http://demo-site).
+
+services:
+  # ---- The DeployPulse API ---------------------------------------------------
+  deploypulse:
+    build: .
+    image: deploypulse:local
+    container_name: deploypulse
+    ports:
+      - "8000:8000"                        # host port : container port
+    environment:
+      OWNER: "Ziyad Hezzam 20222022773"
+      CHECK_INTERVAL: "15"                 # check every 15 s, so the demo moves faster
+      # Watched from the start: the demo site below, plus two real websites.
+      SEED_SITES: "demo-site=http://demo-site,example=https://example.com,university=https://www.nisantasi.edu.tr"
+    depends_on:
+      - demo-site
+    restart: unless-stopped
+
+  # ---- A small website to watch ----------------------------------------------
+  # Stop it to make DeployPulse see an outage:  docker compose stop demo-site
+  demo-site:
+    image: nginx:1.29-alpine
+    container_name: demo-site
+    restart: "no"                          # stays down when we stop it on purpose
