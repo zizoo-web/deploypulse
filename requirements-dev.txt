@@ -1,0 +1,4 @@
+# Extra libraries for development and the pipeline: the app's libraries plus the test runner.
+-r requirements.txt
+pytest==9.2.0
+httpx2==2.18.1               # used by FastAPI's TestClient

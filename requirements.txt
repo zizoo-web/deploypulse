@@ -1,0 +1,5 @@
+# Libraries the app needs to run (exact versions, so every install is the same).
+fastapi==0.168.3
+uvicorn==0.58.0
+httpx==0.29.0
+prometheus_client==0.27.0
