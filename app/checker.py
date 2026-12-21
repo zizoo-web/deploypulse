@@ -8,7 +8,7 @@ A check has three possible results:
 import asyncio
 import os
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import httpx
 
@@ -40,7 +40,7 @@ async def check_site(client: httpx.AsyncClient, store: Store, site: dict) -> dic
         result = "up"
 
     check = {
-        "time": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "time": datetime.now(UTC).isoformat(timespec="seconds"),
         "result": result,
         "status_code": status_code,
         "response_ms": round(seconds * 1000),

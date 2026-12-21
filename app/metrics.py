@@ -4,7 +4,7 @@ Two groups:
 - about the API itself (requests, how long they take)
 - about the websites DeployPulse watches (up or down, response time)
 """
-from prometheus_client import CollectorRegistry, Counter, Gauge, Histogram, ProcessCollector, PlatformCollector
+from prometheus_client import CollectorRegistry, Counter, Gauge, Histogram, PlatformCollector, ProcessCollector
 
 registry = CollectorRegistry()
 ProcessCollector(registry=registry)     # CPU and memory of this Python process

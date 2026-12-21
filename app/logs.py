@@ -8,7 +8,7 @@ import json
 import logging
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 OWNER = os.getenv("OWNER", "Ziyad Hezzam 20222022773")
 
@@ -19,7 +19,7 @@ LEVEL_NAMES = {"DEBUG": "debug", "INFO": "info", "WARNING": "warn", "ERROR": "er
 class JsonFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         line = {
-            "ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+            "ts": datetime.now(UTC).isoformat(timespec="milliseconds"),
             "level": LEVEL_NAMES.get(record.levelname, record.levelname.lower()),
             "app": "deploypulse",
             "owner": OWNER,

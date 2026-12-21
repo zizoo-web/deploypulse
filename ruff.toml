@@ -1,0 +1,8 @@
+# Lint rules for DeployPulse (run in the pipeline's "lint" job).
+line-length = 120          # the code keeps short comments at the end of lines
+target-version = "py312"   # oldest Python the README supports (Docker uses 3.14)
+
+[lint]
+# E/W = style errors, F = real bugs (unused imports, undefined names),
+# I = import order, UP = old-style Python, B = common bug patterns
+select = ["E", "W", "F", "I", "UP", "B"]
