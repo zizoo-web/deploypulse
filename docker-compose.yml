@@ -26,3 +26,45 @@ services:
     image: nginx:1.29-alpine
     container_name: demo-site
     restart: "no"                          # stays down when we stop it on purpose
+
+  # ---- Prometheus: collects DeployPulse's metrics and runs the alert rules -----
+  prometheus:
+    image: prom/prometheus:v3.17.0         # pinned, so every machine gets the same version
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/prometheus/rules:/etc/prometheus/rules:ro
+      - prometheus-data:/prometheus        # keep the stored numbers across restarts
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=7d   # delete data older than a week
+    depends_on:
+      - deploypulse
+    restart: unless-stopped
+
+  # ---- Grafana: dashboards on top of Prometheus ------------------------------
+  grafana:
+    image: grafana/grafana:13.4.0
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      # Read from the .env file next to this one (git-ignored). Compose stops
+      # with this message if the password is missing, instead of using a default.
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?copy .env.example to .env and set GRAFANA_PASSWORD}
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/deploypulse.json
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+volumes:
+  prometheus-data:
+  grafana-data:

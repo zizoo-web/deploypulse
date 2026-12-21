@@ -1,0 +1,13 @@
+# Grafana creates this data source by itself at start-up: no clicking in the UI.
+
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: deploypulse-prom          # the dashboard refers to this id
+    type: prometheus
+    access: proxy                  # Grafana's server asks Prometheus, not the browser
+    url: http://prometheus:9090    # service name from docker-compose.yml
+    isDefault: true
+    jsonData:
+      timeInterval: 15s            # same as Prometheus' scrape_interval

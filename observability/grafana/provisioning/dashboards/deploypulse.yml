@@ -1,0 +1,10 @@
+# Load every dashboard JSON file found in /etc/grafana/dashboards.
+
+apiVersion: 1
+
+providers:
+  - name: deploypulse
+    folder: DeployPulse
+    type: file
+    options:
+      path: /etc/grafana/dashboards

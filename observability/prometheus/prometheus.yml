@@ -1,0 +1,18 @@
+# Prometheus: every 15 seconds, read DeployPulse's /metrics page and store the numbers.
+# Then check the alert rules against them.
+
+global:
+  scrape_interval: 15s       # same rhythm as DeployPulse's checks (CHECK_INTERVAL=15)
+  evaluation_interval: 15s   # how often the alert rules are tested
+
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+scrape_configs:
+  - job_name: deploypulse
+    static_configs:
+      # "deploypulse" is the service name in docker-compose.yml: inside the
+      # Compose network, containers find each other by service name.
+      - targets: ["deploypulse:8000"]
+        labels:
+          owner: "Ziyad Hezzam 20222022773"

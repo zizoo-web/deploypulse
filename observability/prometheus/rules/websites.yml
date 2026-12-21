@@ -1,0 +1,16 @@
+# Alert rules about the websites DeployPulse watches.
+
+groups:
+  - name: websites
+    rules:
+      # deploypulse_site_up is 1 after a good check and 0 after a failed one.
+      # "for: 1m" means it must stay 0 for a full minute (about 4 checks in a row),
+      # so one lost packet does not wake anybody up.
+      - alert: WebsiteDown
+        expr: deploypulse_site_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.site }} is down"
+          description: "DeployPulse could not reach {{ $labels.site }} for more than 1 minute."
