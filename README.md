@@ -3,6 +3,8 @@
 **ESOF401 Software Deployment and Maintenance – Final Assignment (2026-27)**
 Ziyad Hezzam · 20222022773 · İstanbul Nişantaşı University
 
+[![Pipeline](https://github.com/zizoo-web/deploypulse/actions/workflows/pipeline.yml/badge.svg)](https://github.com/zizoo-web/deploypulse/actions/workflows/pipeline.yml)
+
 DeployPulse watches websites. Every 30 seconds it visits each site and records whether it is
 **up**, **slow** (answered, but slower than 1 s) or **down** (no answer, timeout, or an error status).
 You can ask for the latest status of every site and for the check history of one site.
@@ -33,6 +35,23 @@ To simulate an outage, stop the demo website and watch its checks turn `down`:
 docker compose stop demo-site
 curl "localhost:8000/api/sites/1/checks?limit=3"
 docker compose start demo-site
+```
+
+## Pipeline (GitHub Actions)
+
+`.github/workflows/pipeline.yml` runs on every push to `main` and every pull request:
+
+1. **lint**: `ruff check` reads the code for mistakes (rules in `ruff.toml`).
+2. **test**: the 10 tests with `pytest`.
+3. **package**: builds the image, starts it and checks that it turns healthy, answers the API and logs only JSON,
+   then publishes it for `linux/amd64` and `linux/arm64` to `ghcr.io/zizoo-web/deploypulse`
+   (tags `latest` and `sha-<commit>`).
+
+Each job only starts if the one before it passed. Pull requests run all checks but publish nothing.
+
+```bash
+docker pull ghcr.io/zizoo-web/deploypulse:latest
+docker run -p 8000:8000 -e SEED_SITES="example=https://example.com" ghcr.io/zizoo-web/deploypulse:latest
 ```
 
 ## Run it locally
@@ -67,4 +86,6 @@ app/store.py     in-memory storage (last 50 checks per site)
 app/metrics.py   Prometheus metrics
 app/logs.py      JSON log lines
 tests/           10 tests, using a fake local website
+.github/workflows/pipeline.yml   lint -> test -> package
+ruff.toml        lint rules
 ```
