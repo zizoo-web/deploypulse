@@ -127,5 +127,6 @@ app/logs.py      JSON log lines
 tests/           10 tests, using a fake local website
 .github/workflows/pipeline.yml   lint -> test -> package
 ruff.toml        lint rules
+docs/screenshots/  evidence: tests, pipeline, containers, API + logs, Prometheus, alert, Grafana
 observability/   Prometheus config + alert rules, Grafana data sources + dashboard, Loki, Alloy
 ```
