@@ -63,8 +63,36 @@ services:
       - grafana-data:/var/lib/grafana
     depends_on:
       - prometheus
+      - loki
+    restart: unless-stopped
+
+  # ---- Loki: stores the log lines --------------------------------------------
+  loki:
+    image: grafana/loki:3.7.11
+    container_name: loki
+    command: -config.file=/etc/loki/loki.yml
+    ports:
+      - "3100:3100"
+    volumes:
+      - ./observability/loki/loki.yml:/etc/loki/loki.yml:ro
+      - loki-data:/loki
+    restart: unless-stopped
+
+  # ---- Alloy: reads DeployPulse's logs from Docker and sends them to Loki ----
+  alloy:
+    image: grafana/alloy:v1.23.0
+    container_name: alloy
+    command: run /etc/alloy/pipeline.alloy --server.http.listen-addr=0.0.0.0:12345
+    ports:
+      - "12345:12345"                      # Alloy's own page: shows the pipeline and whether it is healthy
+    volumes:
+      - ./observability/alloy/pipeline.alloy:/etc/alloy/pipeline.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro   # read-only: list containers, read logs
+    depends_on:
+      - loki
     restart: unless-stopped
 
 volumes:
   prometheus-data:
   grafana-data:
+  loki-data:

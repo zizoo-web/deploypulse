@@ -1,0 +1,56 @@
+// Grafana Alloy collects the logs.
+// Flow:  Docker containers -> keep DeployPulse -> read its output -> label by level -> Loki
+
+// Ask Docker (through its socket) which containers exist.
+discovery.docker "all" {
+  host = "unix:///var/run/docker.sock"
+}
+
+// Keep only the container of the Compose service "deploypulse".
+// Matching the Compose service label (not the container name) still works
+// if the container is renamed or scaled.
+discovery.relabel "deploypulse_only" {
+  targets = discovery.docker.all.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    regex         = "deploypulse"
+    action        = "keep"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+}
+
+// Read every line the container writes to stdout and stderr.
+loki.source.docker "deploypulse" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.deploypulse_only.output
+  labels     = { app = "deploypulse" }
+  forward_to = [loki.process.by_level.receiver]
+}
+
+// Each line is JSON. Copy its "level" (info / warn / error) into a label,
+// so Grafana can pick error lines without reading all the others.
+// Other fields (site, event, error...) stay inside the line: Grafana reads
+// them with "| json" at query time, which keeps the number of labels small.
+loki.process "by_level" {
+  stage.json {
+    expressions = { level = "level" }
+  }
+
+  stage.labels {
+    values = { level = "" }
+  }
+
+  forward_to = [loki.write.to_loki.receiver]
+}
+
+// Push to Loki. "loki" is its service name on the Compose network.
+loki.write "to_loki" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

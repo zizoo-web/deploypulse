@@ -1,0 +1,42 @@
+# Loki keeps DeployPulse's log lines and answers Grafana's log searches.
+# One process, files on local disk: the simplest setup, right for a single small service.
+
+auth_enabled: false              # single tenant: Alloy and Grafana talk to Loki without a login
+
+server:
+  http_listen_port: 3100
+
+common:
+  path_prefix: /loki             # a Docker volume is mounted here (see docker-compose.yml)
+  storage:
+    filesystem:
+      chunks_directory: /loki/chunks
+      rules_directory: /loki/rules
+  replication_factor: 1          # only one Loki, so only one copy of each log line
+  ring:
+    kvstore:
+      store: inmemory
+  instance_addr: 127.0.0.1
+
+# Loki indexes only the labels (app, level), not the text of each line.
+# That keeps the index tiny; the text is searched only inside the chosen streams.
+schema_config:
+  configs:
+    - from: 2026-01-01
+      store: tsdb
+      object_store: filesystem
+      schema: v13
+      index:
+        prefix: index_
+        period: 24h              # one index file per day
+
+limits_config:
+  retention_period: 72h          # keep logs for 3 days
+
+compactor:
+  working_directory: /loki/compactor
+  retention_enabled: true        # the compactor really deletes lines older than 3 days
+  delete_request_store: filesystem
+
+analytics:
+  reporting_enabled: false       # send no usage statistics to Grafana Labs

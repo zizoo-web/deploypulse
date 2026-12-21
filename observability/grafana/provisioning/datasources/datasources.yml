@@ -1,4 +1,4 @@
-# Grafana creates this data source by itself at start-up: no clicking in the UI.
+# Grafana creates these data sources by itself at start-up: no clicking in the UI.
 
 apiVersion: 1
 
@@ -11,3 +11,9 @@ datasources:
     isDefault: true
     jsonData:
       timeInterval: 15s            # same as Prometheus' scrape_interval
+
+  - name: Loki
+    uid: deploypulse-loki
+    type: loki
+    access: proxy
+    url: http://loki:3100          # service name from docker-compose.yml

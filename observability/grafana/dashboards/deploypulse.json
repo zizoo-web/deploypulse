@@ -9,7 +9,7 @@
   "timezone": "browser",
   "refresh": "15s",
   "schemaVersion": 41,
-  "version": 1,
+  "version": 2,
   "time": {
     "from": "now-30m",
     "to": "now"
@@ -476,7 +476,100 @@
           }
         }
       ]
+    },
+    {
+      "id": 9,
+      "type": "logs",
+      "title": "Failed checks",
+      "description": "Log lines of failed checks only: which site, and why (error type).",
+      "datasource": {
+        "type": "loki",
+        "uid": "deploypulse-loki"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 27,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "deploypulse-loki"
+          },
+          "expr": "{app=\"deploypulse\", level=\"error\"} | json | event=\"site check failed\" | line_format \"{{.site}} is down: {{.error}} ({{.url}})\"",
+          "queryType": "range"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true,
+        "dedupStrategy": "none",
+        "prettifyLogMessage": false
+      }
+    },
+    {
+      "id": 10,
+      "type": "logs",
+      "title": "All logs (filter by level at the top)",
+      "description": "Every JSON log line DeployPulse writes, from Loki. Use the Level filter at the top of the dashboard.",
+      "datasource": {
+        "type": "loki",
+        "uid": "deploypulse-loki"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 35,
+        "w": 24,
+        "h": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "deploypulse-loki"
+          },
+          "expr": "{app=\"deploypulse\", level=~\"$level\"}",
+          "queryType": "range"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true,
+        "dedupStrategy": "none",
+        "prettifyLogMessage": false
+      }
     }
   ],
-  "editable": true
+  "editable": true,
+  "templating": {
+    "list": [
+      {
+        "name": "level",
+        "label": "Level",
+        "type": "custom",
+        "query": "info,warn,error",
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".+",
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      }
+    ]
+  }
 }
