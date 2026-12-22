@@ -9,6 +9,10 @@ DeployPulse watches websites. Every 30 seconds it visits each site and records w
 **up**, **slow** (answered, but slower than 1 s) or **down** (no answer, timeout, or an error status).
 You can ask for the latest status of every site and for the check history of one site.
 
+![Architecture](docs/architecture.png)
+
+The diagram's source is `docs/architecture.html`; screenshots of the running system are in `docs/screenshots/`.
+
 ## Endpoints
 
 | Method | Path | What it does |
@@ -127,6 +131,7 @@ app/logs.py      JSON log lines
 tests/           10 tests, using a fake local website
 .github/workflows/pipeline.yml   lint -> test -> package
 ruff.toml        lint rules
+docs/            architecture diagram (html + png)
 docs/screenshots/  evidence: tests, pipeline, containers, API + logs, Prometheus, alert, Grafana
 observability/   Prometheus config + alert rules, Grafana data sources + dashboard, Loki, Alloy
 ```
